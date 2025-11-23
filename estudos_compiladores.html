@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Estudos de Compiladores - CS143</title>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg-color: #0f172a;
+        --sidebar-bg: #1e293b;
+        --text-color: #e2e8f0;
+        --accent-color: #38bdf8;
+        --accent-hover: #0ea5e9;
+        --glass-bg: rgba(30, 41, 59, 0.7);
+        --glass-border: rgba(255, 255, 255, 0.1);
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: var(--bg-color);
+        color: var(--text-color);
+        display: flex;
+        height: 100vh;
+        overflow: hidden;
+      }
+
+      /* Sidebar */
+      .sidebar {
+        width: 300px;
+        background-color: var(--sidebar-bg);
+        display: flex;
+        flex-direction: column;
+        padding: 2rem;
+        border-right: 1px solid var(--glass-border);
+        overflow-y: auto;
+        transition: transform 0.3s ease;
+      }
+
+      .sidebar h1 {
+        font-size: 1.5rem;
+        margin-bottom: 2rem;
+        color: var(--accent-color);
+        font-weight: 700;
+        letter-spacing: -0.025em;
+      }
+
+      .nav-links {
+        list-style: none;
+      }
+
+      .nav-item {
+        margin-bottom: 0.5rem;
+      }
+
+      .nav-btn {
+        width: 100%;
+        text-align: left;
+        background: none;
+        border: none;
+        color: #94a3b8;
+        padding: 0.75rem 1rem;
+        cursor: pointer;
+        border-radius: 0.5rem;
+        font-size: 0.95rem;
+        transition: all 0.2s ease;
+        font-weight: 500;
+      }
+
+      .nav-btn:hover {
+        background-color: rgba(255, 255, 255, 0.05);
+        color: var(--text-color);
+      }
+
+      .nav-btn.active {
+        background: linear-gradient(
+          90deg,
+          rgba(56, 189, 248, 0.1),
+          transparent
+        );
+        color: var(--accent-color);
+        border-left: 3px solid var(--accent-color);
+      }
+
+      /* Main Content */
+      .main-content {
+        flex: 1;
+        padding: 3rem;
+        overflow-y: auto;
+        position: relative;
+        background: radial-gradient(
+          circle at top right,
+          #1e293b 0%,
+          transparent 40%
+        );
+      }
+
+      .content-container {
+        max-width: 900px;
+        margin: 0 auto;
+        background: var(--glass-bg);
+        backdrop-filter: blur(10px);
+        padding: 3rem;
+        border-radius: 1rem;
+        border: 1px solid var(--glass-border);
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        opacity: 0;
+        transform: translateY(20px);
+        animation: fadeIn 0.5s ease forwards;
+      }
+
+      @keyframes fadeIn {
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Markdown Styles */
+      .markdown-body h1 {
+        font-size: 2.25rem;
+        margin-bottom: 1.5rem;
+        color: var(--accent-color);
+        border-bottom: 1px solid var(--glass-border);
+        padding-bottom: 0.5rem;
+      }
+
+      .markdown-body h2 {
+        font-size: 1.75rem;
+        margin-top: 2.5rem;
+        margin-bottom: 1rem;
+        color: #f1f5f9;
+      }
+
+      .markdown-body h3 {
+        font-size: 1.25rem;
+        margin-top: 2rem;
+        margin-bottom: 0.75rem;
+        color: #cbd5e1;
+      }
+
+      .markdown-body p {
+        line-height: 1.8;
+        margin-bottom: 1.25rem;
+        color: #cbd5e1;
+      }
+
+      .markdown-body ul,
+      .markdown-body ol {
+        margin-bottom: 1.25rem;
+        padding-left: 1.5rem;
+      }
+
+      .markdown-body li {
+        margin-bottom: 0.5rem;
+        line-height: 1.6;
+      }
+
+      .markdown-body code {
+        background-color: rgba(0, 0, 0, 0.3);
+        padding: 0.2rem 0.4rem;
+        border-radius: 0.25rem;
+        font-family: "Courier New", Courier, monospace;
+        font-size: 0.9em;
+        color: #e2e8f0;
+      }
+
+      .markdown-body pre {
+        background-color: #020617;
+        padding: 1.5rem;
+        border-radius: 0.5rem;
+        overflow-x: auto;
+        margin-bottom: 1.5rem;
+        border: 1px solid var(--glass-border);
+      }
+
+      .markdown-body pre code {
+        background-color: transparent;
+        padding: 0;
+        color: #f8fafc;
+      }
+
+      .markdown-body blockquote {
+        border-left: 4px solid var(--accent-color);
+        padding-left: 1rem;
+        margin-left: 0;
+        margin-bottom: 1.5rem;
+        font-style: italic;
+        color: #94a3b8;
+        background: rgba(56, 189, 248, 0.05);
+        padding: 1rem;
+        border-radius: 0 0.5rem 0.5rem 0;
+      }
+
+      .markdown-body hr {
+        border: 0;
+        height: 1px;
+        background: var(--glass-border);
+        margin: 3rem 0;
+      }
+
+      /* Scrollbar */
+      ::-webkit-scrollbar {
+        width: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: var(--bg-color);
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #334155;
+        border-radius: 4px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #475569;
+      }
+
+      /* Responsive */
+      @media (max-width: 768px) {
+        body {
+          flex-direction: column;
+        }
+        .sidebar {
+          width: 100%;
+          height: auto;
+          padding: 1rem;
+          flex-direction: row;
+          align-items: center;
+          overflow-x: auto;
+        }
+        .sidebar h1 {
+          margin-bottom: 0;
+          margin-right: 2rem;
+          font-size: 1.2rem;
+        }
+        .nav-links {
+          display: flex;
+          gap: 1rem;
+        }
+        .nav-item {
+          margin-bottom: 0;
+        }
+        .nav-btn {
+          white-space: nowrap;
+        }
+        .main-content {
+          padding: 1.5rem;
+        }
+        .content-container {
+          padding: 1.5rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="sidebar">
+      <h1>Compiladores</h1>
+      <ul class="nav-links">
+        <li class="nav-item">
+          <button class="nav-btn active" onclick="loadContent('ir')">
+            Representação Intermediária
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-btn" onclick="loadContent('runtime')">
+            Ambientes de Execução
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-btn" onclick="loadContent('arch')">
+            Arquiteturas
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-btn" onclick="loadContent('mips')">
+            Geração de Código (MIPS)
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-btn" onclick="loadContent('sdt')">
+            Tradução Dirigida por Sintaxe
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-btn" onclick="loadContent('semantic')">
+            Análise Semântica
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-btn" onclick="loadContent('symbol')">
+            Tabela de Símbolos
+          </button>
+        </li>
+      </ul>
+    </nav>
+
+    <main class="main-content">
+      <div id="content-area" class="content-container markdown-body">
+        <!-- Content will be injected here -->
+      </div>
+    </main>
+
+    <!-- Hidden Data Storage -->
+    <script id="data-ir" type="text/markdown">
+      # Resumo: Representação Intermediária (Intermediate Representation - IR)
+
+      Este documento resume os conceitos fundamentais sobre Representação Intermediária abordados no Handout 16 de CS143 (Summer 2008).
+
+      ---
+
+      ## 1. O que é Representação Intermediária (IR)?
+
+      ### 📘 Explicação Técnica
+
+      A Representação Intermediária (IR) é uma versão do código fonte original que é independente tanto da linguagem de programação quanto da máquina de destino. A maioria dos compiladores traduz o código fonte para uma IR antes de convertê-lo para código de máquina.
+
+      **Vantagens:**
+
+      - **Abstração:** Facilita o entendimento da estrutura do programa.
+      - **Separação:** Divide claramente o _front-end_ (análise do código fonte) do _back-end_ (geração de código de máquina).
+      - **Portabilidade:** Permite "retargeting" (usar o mesmo front-end para várias arquiteturas) e "cross-compilation".
+      - **Otimização:** A maior parte das otimizações de compiladores ocorre nesta etapa.
+
+      ### 💡 Analogia
+
+      Imagine que você é um tradutor que precisa traduzir livros de 10 idiomas diferentes (Francês, Alemão, Japonês, etc.) para 10 outros idiomas diferentes (Português, Espanhol, Italiano, etc.).
+      Se você tentar traduzir diretamente de cada um para cada um, precisará de 100 dicionários diferentes (Francês->Português, Alemão->Espanhol, etc.).
+
+      Em vez disso, você traduz tudo primeiro para o **Inglês** (a Representação Intermediária). Agora, você só precisa saber traduzir de "Qualquer Língua para Inglês" e de "Inglês para Qualquer Língua". O Inglês serve como uma ponte universal, simplificando enormemente o trabalho.
+
+      ---
+
+      ## 2. Níveis de IR (Alto vs. Baixo)
+
+      ### 📘 Explicação Técnica
+
+      As IRs são categorizadas pela proximidade com a linguagem de alto nível ou com o código de máquina.
+
+      - **IR de Alto Nível:** Preserva estruturas como loops (`for`, `while`), `if-then-else`, e acessos a arrays (`a[i]`). É mais próxima do código fonte.
+      - **IR de Médio Nível:** Tenta ser independente tanto da fonte quanto da máquina.
+      - **IR de Baixo Nível:** Aproxima-se do Assembly. Converte estruturas complexas em endereços explícitos, offsets e saltos (jumps). É onde decisões específicas da máquina começam a ser tomadas.
+
+      Muitos compiladores usam várias etapas: Alto Nível -> Otimiza -> Baixo Nível -> Otimiza -> Código Final.
+
+      ### 💡 Analogia
+
+      Pense em uma receita de bolo:
+
+      - **Alto Nível:** "Bata as claras em neve e misture com a massa." (Instrução humana, abstrata).
+      - **Baixo Nível:** "Pegue o batedor. Mova o braço a 120 rotações por minuto. Aplique força X na clara do ovo. Continue por 300 segundos." (Instrução mecânica, detalhada, pronta para um robô executar).
+
+      ---
+
+      ## 3. Árvores de Sintaxe Abstrata (AST)
+
+      ### 📘 Explicação Técnica
+
+      Uma **Árvore de Análise (Parse Tree)** ou Árvore de Sintaxe Concreta contém _toda_ a informação da análise gramatical, incluindo detalhes irrelevantes para a execução (como parênteses extras).
+
+      Uma **Árvore de Sintaxe Abstrata (AST)** é uma versão "limpa" da árvore de análise. Ela mantém apenas a estrutura essencial necessária para o processamento semântico e geração de código. Nós intermediários desnecessários são colapsados.
+
+      ### 💡 Analogia
+
+      Imagine a planta de uma casa:
+
+      - **Parse Tree (Concreta):** É a planta completa com anotações do arquiteto, marcas de café, rascunhos de medidas que foram apagadas e setas indicando onde fica o norte magnético. Tem informação demais.
+      - **AST (Abstrata):** É a planta limpa entregue ao mestre de obras. Só tem as paredes, portas e janelas. É exatamente o que precisa ser construído, sem o "lixo" do processo de desenho.
+
+      ---
+
+      ## 4. Geração de Código e DAGs
+
+      ### 📘 Explicação Técnica
+
+      - **De AST para Assembly:** O compilador percorre a AST (geralmente de forma recursiva) para gerar instruções. Por exemplo, em uma expressão `a + b`, ele gera código para carregar `a`, carregar `b` e depois somar os registradores.
+      - **DAGs (Directed Acyclic Graphs):** Em uma árvore, subexpressões repetidas (como `a * b` aparecendo duas vezes) seriam recalculadas. Um DAG permite que múltiplos caminhos apontem para o mesmo nó. Isso economiza espaço e destaca oportunidades de otimização (calcular uma vez e reutilizar o resultado).
+
+      ### 💡 Analogia
+
+      - **Árvore:** Você está fazendo compras e sua lista diz: "Comprar Leite, Comprar Pão, Comprar Leite". Você vai à prateleira do leite, pega um, vai ao pão, pega um, e volta à prateleira do leite para pegar outro.
+      - **DAG:** Sua lista é inteligente. Ela percebe que "Leite" aparece duas vezes e conecta ambos os pedidos à mesma ação. Você vai à prateleira uma vez e pega duas caixas (ou pega uma e usa para as duas receitas). Evita trabalho repetido.
+
+      ---
+
+      ## 5. Exemplos do Mundo Real
+
+      ### GCC (GNU Compiler Collection)
+
+      O GCC usa uma IR chamada **RTL (Register-Transfer Language)**. É inspirada em Lisp (usa muitos parênteses) e é de baixo nível, assumindo uma máquina com registradores gerais. O GCC faz a maioria de suas otimizações no RTL.
+
+      ### Java
+
+      O compilador Java (`javac`) produz **Bytecode**. O Bytecode é uma IR de alto nível baseada em pilha (stack-based). Ele é projetado para uma "Máquina Virtual Java" (JVM). A JVM depois traduz esse bytecode para o código de máquina real do seu computador (ou o interpreta).
+
+      ---
+
+      _Resumo gerado a partir do Handout 16 de CS143._
+    </script>
+
+    <script id="data-runtime" type="text/markdown">
+      # Resumo: Ambientes de Execução (Runtime Environments)
+
+      Este documento resume os conceitos fundamentais sobre Ambientes de Execução abordados no Handout 15 de CS143 (Summer 2008).
+
+      ---
+
+      ## 1. Representação de Dados
+
+      ### 📘 Explicação Técnica
+
+      Antes de gerar código, é preciso entender como os dados são organizados na memória.
+
+      - **Variáveis Simples:** Inteiros, chars e booleanos usam representação binária (complemento de dois para negativos). Floats seguem o padrão IEEE.
+      - **Ponteiros:** São essencialmente inteiros sem sinal que armazenam endereços de memória (geralmente 4 bytes em arquiteturas de 32 bits).
+      - **Arrays:**
+        - _Unidimensionais:_ Blocos contíguos de memória. Endereço = `base + tamanho_elemento * indice`.
+        - _Multidimensionais:_ Podem ser um bloco contíguo (Row-Major ou Column-Major) ou um "Array de Arrays" (usado em Decaf e Java), onde o array externo contém ponteiros para as linhas.
+      - **Structs e Objetos:** Campos alocados sequencialmente. Objetos podem ter um ponteiro extra (`vptr`) para uma tabela virtual (`vtable`) para lidar com despacho dinâmico de métodos.
+
+      ### 💡 Analogia
+
+      - **Array Contíguo:** É como uma cartela de ovos. Os ovos (dados) estão fixos em posições calculáveis matematicamente (linha x coluna).
+      - **Array de Arrays:** É como uma lista de endereços de casas. A primeira lista não tem as casas (dados), mas sim o endereço onde cada casa fica. Para achar o quarto da casa 2, você primeiro vai ao endereço da casa 2, entra nela, e então procura o quarto.
+      - **Struct:** É um formulário preenchido. Tem campos de tamanhos diferentes (Nome, Idade, Foto) colados um após o outro na folha.
+
+      ---
+
+      ## 2. Classes de Armazenamento e Layout de Memória
+
+      ### 📘 Explicação Técnica
+
+      A memória de um programa é dividida em segmentos:
+
+      1.  **Code:** Instruções do programa.
+      2.  **Global/Static:** Variáveis que existem por toda a vida do programa.
+      3.  **Heap:** Memória alocada dinamicamente (`malloc`, `new`).
+      4.  **Stack:** Memória para variáveis locais e chamadas de função.
+
+      - **Global/Static:** Endereço fixo decidido na compilação.
+      - **Local (Stack):** Criadas ao entrar na função, destruídas ao sair.
+      - **Dinâmica (Heap):** Criadas explicitamente, sobrevivem até serem liberadas ou coletadas pelo Garbage Collector.
+
+      ### 💡 Analogia
+
+      Imagine um escritório:
+
+      - **Global:** O bebedouro e a cafeteira. Estão lá sempre, para todos usarem, no mesmo lugar fixo.
+      - **Stack (Pilha):** A mesa de trabalho. Quando você começa uma tarefa (função), coloca os papéis na mesa. Se é interrompido por outra tarefa urgente, coloca os novos papéis _em cima_ dos antigos. Quando termina a urgente, tira os papéis dela e volta para os de baixo.
+      - **Heap:** O almoxarifado/depósito. Se você precisa de uma caixa grande para guardar algo por tempo indeterminado, você pede ao almoxarife. Ela fica lá até você mandar jogar fora.
+
+      ---
+
+      ## 3. A Pilha de Execução (Runtime Stack)
+
+      ### 📘 Explicação Técnica
+
+      Cada chamada de função ativa cria um **Stack Frame** (ou Registro de Ativação) contendo:
+
+      1.  **Frame Pointer:** Aponta para o frame anterior (para poder voltar).
+      2.  **Static Link:** Para linguagens com funções aninhadas (acesso ao escopo pai).
+      3.  **Return Address:** Onde o código deve continuar após a função terminar.
+      4.  **Parâmetros e Locais:** Os dados da função.
+
+      **Fluxo de Chamada:**
+      O chamador empilha argumentos e endereço de retorno -> Pula para a função -> Função salva registradores, cria novo frame, executa -> Função restaura tudo e pula de volta.
+
+      ### 💡 Analogia
+
+      Pense em um navegador de internet:
+
+      - Cada vez que você clica em um link (chama uma função), você carrega uma nova página.
+      - O botão "Voltar" precisa saber exatamente para onde retornar (Return Address).
+      - O navegador mantém um histórico (Stack) de onde você veio. A página atual é o "Topo da Pilha".
+
+      ---
+
+      ## 4. Passagem de Parâmetros
+
+      ### 📘 Explicação Técnica
+
+      - **Pass by Value (C, Decaf):** O valor é copiado. Alterar o parâmetro dentro da função não afeta a variável original.
+      - **Pass by Reference:** Passa-se um endereço/ponteiro. A função pode alterar a variável original.
+      - **Pass by Value-Result:** Copia o valor na entrada, e copia o resultado de volta para a original na saída.
+      - **Pass by Name:** (Raro, usado em Algol) Substituição textual, como macros.
+
+      ### 💡 Analogia
+
+      Você tem um documento importante (a variável) e alguém precisa trabalhar nele.
+
+      - **By Value:** Você tira uma xerox e entrega a cópia. Se a pessoa rabiscar a cópia, seu original continua intacto.
+      - **By Reference:** Você diz "O documento está na gaveta 3" (dá o endereço). A pessoa vai lá e rabisca o original.
+
+      ---
+
+      ## 5. Gerenciamento de Memória
+
+      ### 📘 Explicação Técnica
+
+      O programa pede memória ao SO (geralmente em páginas de 4-8KB) e gerencia a subdivisão.
+
+      - **Manual (C/C++):** `malloc` e `free`. Erros comuns: vazamento de memória (memory leaks) e ponteiros pendentes (dangling pointers).
+      - **Automático (Garbage Collection - Java, ML):** O runtime detecta memória não usada e recicla.
+        - _Reference Counting:_ Conta quantos ponteiros apontam para o objeto. Se zero, deleta. Problema: ciclos.
+        - _Mark and Sweep:_ Percorre a memória a partir das raízes marcando o que é acessível. Depois varre e deleta o que não foi marcado.
+
+      ### 💡 Analogia
+
+      - **Manual:** Você faz uma festa (programa). Cada convidado (variável) que chega pega um prato. Quando vão embora, você exige que eles lavem e guardem o prato. Se alguém esquecer, o prato fica sujo na mesa para sempre (Leak).
+      - **Garbage Collection (Garçom Robô):**
+        - _Mark and Sweep:_ De tempos em tempos, o robô passa pelo salão. Ele coloca um adesivo em quem está segurando um prato. Depois, ele olha: "Tem algum prato sem adesivo? Se sim, ninguém está usando, vou levar para lavar".
+
+      ---
+
+      _Resumo gerado a partir do Handout 15 de CS143._
+    </script>
+
+    <script id="data-arch" type="text/markdown">
+      # Resumo: Arquiteturas de Processadores
+
+      Este documento resume os conceitos fundamentais sobre Arquiteturas de Processadores abordados no Handout 18 de CS143 (Summer 2008).
+
+      ---
+
+      ## 1. Vocabulário de Arquitetura
+
+      ### 📘 Explicação Técnica
+
+      - **Registrador (Register):** Local de armazenamento ultrarrápido dentro da CPU para dados temporários.
+      - **Memória:** Um array de bytes acessíveis aleatoriamente, cada um com um endereço único.
+      - **Conjunto de Instruções (Instruction Set):** O conjunto de comandos que o hardware entende diretamente (ex: `ADD`, `STORE`).
+      - **CISC (Complex Instruction Set Computer):** Processadores com muitas instruções complexas e especializadas. Fazem muito trabalho em um único ciclo de clock, mas o clock tende a ser mais lento. (Ex: Intel x86 antigo).
+      - **RISC (Reduced Instruction Set Computer):** Processadores com instruções simples e genéricas. Requerem mais instruções para fazer a mesma tarefa, mas operam em frequências (clocks) muito mais altas. (Ex: ARM, MIPS).
+
+      ### 💡 Analogia
+
+      - **CISC:** É um **Canivete Suíço** gigante ou um robô de cozinha "faz-tudo". Tem uma ferramenta específica para cada coisa (abrir vinho, cortar unha, serrar madeira). É versátil, mas pesado e complexo.
+      - **RISC:** É um conjunto de **Facas de Chef** profissionais. São ferramentas simples, mas extremamente afiadas e leves. Você precisa fazer mais movimentos para cortar os legumes (já que não tem um botão "cortar legumes"), mas você consegue se mover tão rápido que acaba terminando antes do robô.
+
+      ---
+
+      ## 2. Hierarquia de Memória
+
+      ### 📘 Explicação Técnica
+
+      A memória ideal seria infinitamente grande e infinitamente rápida. Como isso é impossível (memória rápida é cara), usamos uma hierarquia.
+
+      1.  **Registradores:** No topo. Capacidade minúscula (alguns bytes), velocidade instantânea (nanossegundos).
+      2.  **Cache L1:** No chip do processador. Pequena (KB), muito rápida.
+      3.  **Cache L2:** Perto do processador. Média (MB), rápida.
+      4.  **Memória Principal (RAM):** Grande (GB), velocidade moderada.
+      5.  **Disco Rígido (HD/SSD):** Na base. Enorme (TB), mas muito lento comparado aos outros.
+
+      ### 💡 Analogia
+
+      Imagine que você está estudando na biblioteca:
+
+      1.  **Registradores:** São as informações que você está segurando na sua **cabeça** agora. Acesso imediato.
+      2.  **Cache:** É a sua **mesa**. Você tem alguns livros abertos ali. É rápido pegar, mas cabe pouca coisa.
+      3.  **RAM:** São as **estantes da biblioteca**. Tem muita coisa, mas você precisa levantar e andar para pegar.
+      4.  **Disco Rígido:** É o **arquivo morto no porão** de outro prédio. Cabe tudo o que a humanidade já produziu, mas demora uma eternidade para ir lá buscar.
+
+      ---
+
+      ## 3. Tipos de Arquitetura de Processador
+
+      ### 📘 Explicação Técnica
+
+      Define como a CPU organiza memória e controle.
+
+      - **Máquina de Acumulador:** Possui apenas um registrador especial (o acumulador). Todas as operações envolvem esse registrador e um endereço de memória. (Ex: Calculadoras antigas).
+      - **Máquina de Registradores Gerais:** Possui um banco de registradores (ex: R1, R2, R3...). As operações ocorrem entre registradores. É o padrão moderno (x86, ARM).
+      - **Máquina de Pilha (Stack Machine):** Não usa registradores para operações, mas sim uma pilha. As instruções operam nos valores do topo da pilha (`push`, `pop`, `add`). (Ex: JVM - Java Virtual Machine).
+
+      ### 💡 Analogia
+
+      Vamos somar `A + B`:
+
+      - **Acumulador:** "Pegue A na mão. Agora some B ao que está na sua mão." (Sempre usa a "mão" como base).
+      - **Registradores Gerais:** "Pegue A com a mão esquerda. Pegue B com a mão direita. Junte as duas." (Usa vários "lugares" temporários).
+      - **Pilha:** "Coloque A na mesa. Coloque B em cima de A. O operador 'soma' pega os dois do topo da pilha, soma e coloca o resultado no topo."
+
+      ---
+
+      ## 4. O Processo de Tradução (Assembler, Linker, Loader)
+
+      ### 📘 Explicação Técnica
+
+      O código Assembly ainda não é binário puro; ele usa mnemônicos (`LOAD`, `ADD`) e _labels_ (nomes para endereços de memória).
+
+      1.  **Assembler (Montador):**
+          - _Passo 1:_ Percorre o código para descobrir onde cada _label_ (ex: `LOOP:`) está na memória e cria uma Tabela de Símbolos.
+          - _Passo 2:_ Traduz as instruções para binário (Machine Code), substituindo os nomes pelos endereços calculados. Gera um **Object File**.
+      2.  **Linker (Ligador):** Pega vários Object Files e bibliotecas externas e os junta em um único executável. Resolve referências cruzadas (quando um arquivo chama uma função de outro).
+      3.  **Loader (Carregador):** Parte do Sistema Operacional. Lê o executável do disco, copia para a memória RAM, configura a pilha e inicia a execução.
+
+      ### 💡 Analogia
+
+      - **Assembler:** É um tradutor que pega um rascunho cheio de apelidos ("Casa do João") e troca pelos endereços reais ("Rua X, 123").
+      - **Linker:** É um editor de livros. Ele pega os capítulos escritos por autores diferentes (arquivos diferentes), junta tudo, adiciona o glossário (bibliotecas) e garante que quando a página 10 diz "veja página 50", a página 50 realmente exista no livro final.
+      - **Loader:** É o contrarregra que pega o roteiro final (executável), monta o cenário no palco (memória) e grita "AÇÃO!" para os atores começarem.
+
+      ---
+
+      _Resumo gerado a partir do Handout 18 de CS143._
+    </script>
+
+    <script id="data-mips" type="text/markdown">
+      # Resumo: Geração de Código Final e MIPS
+
+      Este documento resume os conceitos de Geração de Código Final, focando na arquitetura MIPS R2000/R3000 e estratégias de implementação, baseado no Handout 19 de CS143 e nos slides de apoio.
+
+      ---
+
+      ## 1. O que é Geração de Código Final?
+
+      ### 📘 Explicação Técnica
+
+      É a última fase do compilador. Ela recebe a Representação Intermediária (IR) e produz código de máquina (ou Assembly) específico para a arquitetura alvo.
+      Ao contrário das fases anteriores, esta é totalmente dependente da máquina. O gerador deve respeitar a **ABI (Application Binary Interface)**, que define:
+
+      - Conjunto de instruções.
+      - Uso de registradores.
+      - Convenções de chamada de função.
+      - Layout de memória.
+
+      ### 💡 Analogia
+
+      Imagine que o compilador é uma equipe de construção.
+
+      - **Front-end:** É o arquiteto que desenha a planta (código fonte -> IR).
+      - **Otimizador:** É o engenheiro que revisa a planta para gastar menos material (IR -> IR Otimizada).
+      - **Gerador de Código:** É o mestre de obras que grita ordens específicas para os pedreiros: "Pegue o tijolo X, coloque na posição Y". Ele precisa falar a língua exata dos pedreiros (Assembly MIPS) e conhecer as regras do canteiro de obras (ABI).
+
+      ---
+
+      ## 2. A Arquitetura MIPS R2000/R3000
+
+      ### 📘 Explicação Técnica
+
+      O MIPS é um processador **RISC** (Reduced Instruction Set Computer).
+
+      - **Registradores:** Possui 32 registradores de 32 bits.
+      - **Load/Store:** Operações aritméticas ocorrem _apenas_ entre registradores. Para mexer na memória, usa-se explicitamente `lw` (load word) e `sw` (store word).
+
+      **Principais Registradores:**
+
+      - `$zero`: Sempre contém o valor 0.
+      - `$v0 - $v1`: Retorno de funções.
+      - `$a0 - $a3`: Argumentos de funções.
+      - `$t0 - $t9`: Temporários (o chamador deve salvar se quiser preservar).
+      - `$s0 - $s7`: Salvos (o chamado deve salvar se usar).
+      - `$sp`: Stack Pointer (aponta para o topo da pilha).
+      - `$fp`: Frame Pointer (aponta para a base do registro de ativação atual).
+      - `$ra`: Return Address (endereço para voltar após uma função).
+
+      ### 💡 Analogia
+
+      Os registradores são o **cinto de utilidades** do operário.
+
+      - A memória RAM é o **depósito** (grande, mas longe).
+      - Para somar dois números, você não pode somar o que está no depósito. Você tem que ir lá, buscar, colocar no cinto (`lw`), somar usando as ferramentas do cinto (`add`), e depois levar o resultado de volta pro depósito (`sw`).
+      - O `$zero` é como um nível de bolha que sempre marca o zero absoluto.
+      - O `$ra` é um post-it que você cola na testa dizendo: "Quando terminar isso, volte para a tarefa X".
+
+      ---
+
+      ## 3. Layout de Memória
+
+      ### 📘 Explicação Técnica
+
+      O espaço de endereçamento é dividido em segmentos:
+
+      1.  **Text Segment:** Onde fica o código (instruções) do programa. Tamanho fixo.
+      2.  **Static Data:** Variáveis globais e constantes (strings). Tamanho fixo.
+      3.  **Heap:** Memória dinâmica (`malloc`, `new`). Cresce de baixo para cima.
+      4.  **Stack:** Memória local de funções. Cresce de cima para baixo.
+
+      Existe um espaço vazio entre o Heap e o Stack para permitir que ambos cresçam.
+
+      ### 💡 Analogia
+
+      - **Text:** O manual de instruções plastificado na parede. Ninguém pode rabiscar.
+      - **Static Data:** O quadro de avisos da empresa. As informações lá são fixas e visíveis a todos.
+      - **Heap:** O chão de fábrica. Você monta estruturas complexas conforme a demanda.
+      - **Stack:** Uma pilha de pratos sujos. Cada vez que uma função começa (almoço), ela coloca um prato novo na pilha. Quando termina, o prato é retirado e lavado.
+
+      ---
+
+      ## 4. Convenções de Chamada (Calling Conventions)
+
+      ### 📘 Explicação Técnica
+
+      Define o protocolo de "quem salva o quê" e como o controle é passado.
+      Cada função ativa possui um **Stack Frame** (Registro de Ativação) delimitado por `$fp` (base) e `$sp` (topo).
+
+      **Passo a Passo de uma Chamada:**
+
+      1.  **Caller (Quem chama):**
+          - Empilha argumentos.
+          - Salva registradores temporários (`$t`) se precisar deles depois.
+          - Executa `jal` (Jump and Link), que salva o endereço atual em `$ra` e pula.
+      2.  **Callee (Quem é chamado):**
+          - Salva o `$fp` antigo e o `$ra` na pilha.
+          - Atualiza `$fp` para o novo frame.
+          - Aloca espaço para variáveis locais (move `$sp` para baixo).
+          - Executa a tarefa.
+          - Coloca resultado em `$v0`.
+          - Restaura `$fp` e `$ra`.
+          - Retorna com `jr $ra`.
+
+      ### 💡 Analogia
+
+      É como uma **Corrida de Revezamento**:
+
+      - Antes de passar o bastão, o corredor atual (Caller) garante que seus sapatos estão amarrados (salva temps).
+      - Ele passa o bastão (argumentos) e grita "VAI!" (`jal`).
+      - O novo corredor (Callee) anota onde recebeu o bastão (`$ra`) para saber onde devolver depois. Ele prepara seu espaço na pista (Stack Frame).
+      - Quando termina, ele devolve o bastão (resultado em `$v0`) e volta para o ponto de troca (`jr $ra`).
+
+      ---
+
+      ## 5. Alocação de Registradores e "Spilling"
+
+      ### 📘 Explicação Técnica
+
+      Registradores são recursos escassos (apenas 32). O gerador de código tenta manter as variáveis mais usadas nos registradores ("slaved").
+      Quando todos os registradores estão cheios e precisamos carregar uma nova variável, ocorre o **Spilling**:
+
+      1.  Escolhe-se um registrador ocupado.
+      2.  Salva-se seu valor atual na memória (Stack ou Data Segment).
+      3.  Usa-se o registrador agora livre para a nova tarefa.
+
+      ### 💡 Analogia
+
+      Você tem apenas **duas mãos** (registradores), mas precisa segurar **cinco laranjas** (variáveis).
+      Você segura duas. Para pegar a terceira, você precisa colocar uma das que está na mão em cima da mesa (memória). Isso é o "spill". Se precisar dela de novo, terá que soltar outra laranja e pegar aquela da mesa. É um troca-troca constante se você tiver poucas mãos para muitas laranjas.
+
+      ---
+
+      ## 6. Tradução de Controle de Fluxo
+
+      ### 📘 Explicação Técnica
+
+      Estruturas de alto nível como `IF` e `WHILE` são traduzidas usando **Labels** (rótulos) e **Jumps** (saltos condicionados).
+
+      - **IF (cond) THEN A ELSE B:**
+
+        1.  Calcula `cond`.
+        2.  `BranchIfZero` (se falso) para Label_ELSE.
+        3.  Código A.
+        4.  `Jump` para Label_FIM.
+        5.  Label_ELSE: Código B.
+        6.  Label_FIM: ...
+
+      - **WHILE (cond) DO A:**
+        1.  Label_INICIO:
+        2.  Calcula `cond`.
+        3.  `BranchIfZero` para Label_FIM.
+        4.  Código A.
+        5.  `Jump` para Label_INICIO.
+        6.  Label_FIM: ...
+
+      ### 💡 Analogia
+
+      Imagine trilhos de trem:
+
+      - O código normal é um trilho reto.
+      - O `IF` é uma chave de desvio. Se a bandeira for verde (condição verdadeira), o trem segue reto. Se for vermelha, a chave muda e o trem pega o desvio para a direita.
+      - O `WHILE` é um trilho em círculo (loop). O trem fica rodando ali até que alguém mude a chave para ele sair.
+
+      ---
+
+      _Resumo gerado a partir do Handout 19 de CS143 e slides de apoio._
+    </script>
+
+    <script id="data-sdt" type="text/markdown">
+      # Resumo: Tradução Dirigida por Sintaxe (Syntax Directed Translation - SDT)
+
+      Este documento resume os conceitos fundamentais sobre Tradução Dirigida por Sintaxe abordados no Handout 13 de CS143 (Summer 2008).
+
+      ---
+
+      ## 1. O que é Tradução Dirigida por Sintaxe?
+
+      ### 📘 Explicação Técnica
+
+      É um método de implementação de compiladores onde a tradução do código fonte é totalmente guiada pelo processo de análise sintática (parsing).
+      Utiliza-se **Gramáticas de Atributos**, que são gramáticas convencionais aumentadas com:
+
+      1.  **Atributos:** Informações associadas a cada símbolo da gramática (ex: valor de um número, tipo de uma variável).
+      2.  **Regras Semânticas (Ações):** Código associado a cada produção que define como calcular esses atributos.
+
+      ### 💡 Analogia
+
+      Imagine uma linha de montagem de carros (o Parser).
+      A **SDT** é como colar post-its nas peças conforme elas passam.
+
+      - Quando chega uma porta (Símbolo), o operário cola um post-it (Atributo) dizendo "Cor: Azul".
+      - Quando a porta é montada na carroceria (Produção), o operário lê o post-it da porta e anota na ficha do carro: "Carroceria com porta Azul".
+        O processo de montar o carro (Sintaxe) dirige o preenchimento da ficha técnica (Tradução/Semântica).
+
+      ---
+
+      ## 2. Tipos de Atributos
+
+      ### 📘 Explicação Técnica
+
+      Existem duas formas principais de passar informações na árvore de análise:
+
+      1.  **Atributos Sintetizados (Synthesized):** A informação sobe da folha para a raiz. O atributo do pai é calculado com base nos filhos.
+          - Exemplo: `E -> E1 + T`. O valor de `E` é a soma dos valores de `E1` e `T`.
+      2.  **Atributos Herdados (Inherited):** A informação desce da raiz (ou dos irmãos) para os filhos. O atributo do filho depende do pai ou dos irmãos à esquerda.
+          - Exemplo: Declaração de tipo `int a, b, c`. O tipo `int` é definido no início e "passado para baixo" para as variáveis `a`, `b` e `c`.
+
+      ### 💡 Analogia
+
+      - **Sintetizado (Subindo):** É como uma votação. Cada pessoa (filho) vota, e o resultado da urna (pai) depende da soma dos votos individuais. A informação vai da base para o topo.
+      - **Herdado (Descendo):** É como uma herança genética ou ordem do chefe. O chefe (pai) diz "Todos usem gravata vermelha". Os funcionários (filhos) recebem essa informação de cima e a aplicam.
+
+      ---
+
+      ## 3. Implementação: Top-Down vs. Bottom-Up
+
+      ### 📘 Explicação Técnica
+
+      - **Top-Down (Descendente):** Fácil de implementar atributos herdados, pois o pai é processado antes dos filhos. Pode-se passar atributos como parâmetros de função em um analisador recursivo.
+      - **Bottom-Up (Ascendente):** Ideal para atributos sintetizados. Como as folhas são processadas antes da raiz, é natural "subir" os valores. Ferramentas como **Yacc/Bison** usam isso.
+        - Em Yacc, `$1`, `$2` são os atributos dos filhos, e `$$` é o atributo do pai (resultado).
+
+      ### 💡 Analogia
+
+      - **Top-Down:** Você é um gerente que delega tarefas. Você chama o funcionário e já passa as instruções (Atributo Herdado). Quando ele volta, te traz o relatório (Atributo Sintetizado).
+      - **Bottom-Up:** Você é um operário que monta caixas. Você pega os itens da esteira (filhos), coloca na caixa e fecha (redução). Você só sabe o peso final da caixa (Atributo Sintetizado) depois de colocar tudo dentro. É difícil saber "para quem é a caixa" (Atributo Herdado) antes de ela estar pronta, a menos que alguém tenha avisado antes.
+
+      ---
+
+      ## 4. Exemplo Prático com Yacc
+
+      ### 📘 Explicação Técnica
+
+      No Yacc, associamos tipos C (int, char\*, struct) aos símbolos da gramática usando `%union`.
+      As ações são blocos de código C `{ ... }` inseridos nas regras gramaticais.
+
+      **Exemplo de Calculadora:**
+
+      ```yacc
+      E : E '+' E   { $$ = $1 + $3; }  /* $$ (Pai) recebe $1 (Esq) + $3 (Dir) */
+        | T_Int     { $$ = $1; }       /* $$ recebe o valor do token inteiro */
+      ```
+
+      ### 💡 Analogia
+
+      O Yacc é uma máquina que aceita fichas.
+
+      - `%union` é definir que tipos de fichas a máquina aceita (fichas de número, fichas de texto).
+      - `$$ = $1 + $3` é a engrenagem que diz: "Quando caírem duas fichas de número com um sinal de mais no meio, solte uma nova ficha com a soma delas".
+
+      ---
+
+      _Resumo gerado a partir do Handout 13 de CS143._
+    </script>
+
+    <script id="data-semantic" type="text/markdown">
+      # Resumo: Análise Semântica
+
+      Este documento resume os conceitos fundamentais sobre Análise Semântica abordados no Handout 14 de CS143 (Autumn 2007).
+
+      ---
+
+      ## 1. O que é Análise Semântica?
+
+      ### 📘 Explicação Técnica
+
+      A análise sintática (Parsing) garante apenas que a estrutura gramatical está correta (sujeito + verbo + predicado). A **Análise Semântica** verifica se essa estrutura faz sentido.
+      É a última fase do front-end do compilador. Ela verifica:
+
+      - Se variáveis e funções foram declaradas antes do uso.
+      - Se os tipos são compatíveis (ex: não somar string com inteiro).
+      - Se os argumentos de uma função batem com a declaração.
+      - Regras de escopo e visibilidade.
+
+      ### 💡 Analogia
+
+      - **Sintaxe:** "A cadeira comeu o arroz." Gramaticalmente, está perfeito (Sujeito + Verbo + Objeto).
+      - **Semântica:** Isso não faz sentido! Cadeiras não comem. A análise semântica é o revisor que diz: "Ei, isso está escrito certo, mas é absurdo".
+
+      ---
+
+      ## 2. Tipos e Declarações
+
+      ### 📘 Explicação Técnica
+
+      Um **Tipo** define um conjunto de valores e operações possíveis.
+
+      - **Base:** int, float, char, bool.
+      - **Composto:** arrays, structs, classes.
+      - **Complexo:** listas, árvores (ADTs).
+
+      Uma **Declaração** avisa ao compilador o nome e o tipo de um dado. Em linguagens fortemente tipadas, isso é obrigatório para criar a tabela de símbolos.
+
+      ### 💡 Analogia
+
+      - **Tipo:** É a "espécie" do animal. Se é um "Cachorro" (int), ele pode latir e correr. Se é um "Peixe" (float), ele pode nadar.
+      - **Declaração:** É o registro no zoológico. "O animal chamado 'Rex' é um 'Cachorro'". Se você tentar jogar o Rex no aquário, o tratador (Compilador) vai impedir porque sabe que cachorros não respiram na água.
+
+      ---
+
+      ## 3. Verificação de Tipos (Type Checking)
+
+      ### 📘 Explicação Técnica
+
+      O processo de garantir que as operações respeitam as regras de tipos.
+
+      - **Estática (Compile-time):** Verifica tudo antes de rodar. Mais seguro e rápido na execução, mas pode rejeitar programas que funcionariam (ex: `if (false) erro_tipo()`). Linguagens: C++, Java, Pascal.
+      - **Dinâmica (Runtime):** Verifica durante a execução. Mais flexível, mas mais lento e erros aparecem pro usuário. Linguagens: Lisp, Python, JavaScript.
+      - **Coerção:** Conversão automática de tipos (ex: `int` para `float` em uma soma). C faz muito isso; Pascal/Ada evitam.
+
+      ### 💡 Analogia
+
+      - **Estática:** O segurança revista todos na entrada da festa. Se você estiver com o sapato errado, nem entra.
+      - **Dinâmica:** Não tem segurança na porta. Mas se você tentar dançar valsa de chinelo no meio do salão, um fiscal te expulsa na hora.
+      - **Coerção:** O segurança vê que você está de tênis, mas a festa é formal. Ele te empresta um sapato social (converte o tipo) para você poder entrar.
+
+      ---
+
+      ## 4. Equivalência de Tipos
+
+      ### 📘 Explicação Técnica
+
+      Quando dois tipos são considerados "iguais"?
+
+      - **Equivalência Nominal (Named):** Dois tipos são iguais apenas se tiverem o **mesmo nome**. (Pascal usa isso).
+        - `type A = array[10] of int; type B = array[10] of int;` -> A e B são diferentes.
+      - **Equivalência Estrutural (Structural):** Dois tipos são iguais se tiverem a **mesma estrutura** interna. (C usa isso para quase tudo, exceto structs com tags diferentes).
+        - No exemplo acima, A e B seriam iguais.
+
+      ### 💡 Analogia
+
+      Você tem dois copos idênticos, um com uma etiqueta "Água" e outro com etiqueta "H2O".
+
+      - **Nominal:** "Não misturo! Um é Água, o outro é H2O. Nomes diferentes."
+      - **Estrutural:** "É o mesmo líquido, a mesma quantidade, o mesmo copo. Pra mim é tudo igual."
+
+      ---
+
+      ## 5. Escopo (Scope Checking)
+
+      ### 📘 Explicação Técnica
+
+      Define onde uma variável é visível.
+
+      - **Escopo Estático (Léxico):** Definido pela estrutura do código (blocos `{}`). O compilador sabe exatamente quem é quem olhando o texto. (C, Java, Pascal).
+      - **Escopo Dinâmico:** Definido pela pilha de execução. Uma função pode ver variáveis da função que a chamou. (Lisp antigo, Perl opcional).
+
+      **Implementação:**
+
+      - **Pilha de Tabelas de Símbolos:** Uma tabela para cada escopo aberto. Empilha ao entrar (`{`), desempilha ao sair (`}`). Procura do topo para o fundo.
+      - **Tabela Única Numerada:** Uma tabela global, mas cada entrada tem um ID de escopo.
+
+      ### 💡 Analogia
+
+      - **Escopo Estático:** Você está no seu quarto (função). Você só pode usar as coisas do seu quarto ou as da casa toda (global). Não pode pegar coisas do quarto do vizinho, mesmo que ele tenha te chamado.
+      - **Escopo Dinâmico:** Você está no quarto do vizinho porque ele te chamou. No escopo dinâmico, enquanto você está lá, você pode usar as coisas dele como se fossem suas.
+
+      ---
+
+      ## 6. Polimorfismo e Objetos
+
+      ### 📘 Explicação Técnica
+
+      - **Subtipagem:** Se `B` é subtipo de `A` (herança), posso usar um objeto `B` onde se espera um `A`.
+      - **Polimorfismo (C++/Java):** Objetos de classes diferentes respondem à mesma mensagem de formas diferentes (Funções Virtuais). A decisão de qual método chamar é feita em tempo de execução (**Late Binding**) usando uma VTable.
+
+      ### 💡 Analogia
+
+      - **Subtipagem:** Todo "Fusca" é um "Carro". Se a vaga é para "Carro", posso estacionar o "Fusca".
+      - **Polimorfismo:** O comando é "Tocar Alarme".
+        - O Carro faz "Bi-Bi".
+        - O Relógio faz "Trim-Trim".
+        - O Celular vibra.
+        - Você manda o comando genérico "Tocar Alarme" para uma lista de objetos misturados, e cada um sabe como reagir do seu jeito.
+
+      ---
+
+      _Resumo gerado a partir do Handout 14 de CS143._
+    </script>
+
+    <script id="data-symbol" type="text/markdown">
+      # Resumo: Tabela de Símbolos
+
+      Este documento resume os conceitos fundamentais sobre Tabelas de Símbolos abordados no material de Compiladores (baseado no curso da JKU).
+
+      ---
+
+      ## 1. O que é a Tabela de Símbolos?
+
+      ### 📘 Explicação Técnica
+
+      A Tabela de Símbolos é uma estrutura de dados central no compilador. Suas principais responsabilidades são:
+
+      1.  **Armazenar:** Guardar todos os nomes declarados no programa (variáveis, funções, classes, constantes) e seus atributos (tipo, valor, endereço, parâmetros).
+      2.  **Recuperar:** Permitir a busca rápida desses atributos dado um nome. É um mapeamento: `Nome -> (Tipo, Valor, Endereço...)`.
+
+      ### 💡 Analogia
+
+      Imagine a Tabela de Símbolos como o **Departamento de Recursos Humanos (RH)** de uma empresa.
+
+      - Cada vez que alguém é contratado (Declaração), o RH cria uma ficha com nome, cargo, salário e departamento.
+      - Quando alguém precisa saber "Quem é o gerente de vendas?", o RH consulta seus arquivos e devolve a informação. Sem o RH, ninguém saberia quem faz o quê.
+
+      ---
+
+      ## 2. Estruturas de Dados para a Tabela
+
+      ### 📘 Explicação Técnica
+
+      Como organizar esses dados na memória?
+
+      - **Lista Linear:** Simples, mantém a ordem de declaração, mas a busca é lenta (O(n)) se houver muitos itens.
+      - **Árvore Binária:** Busca rápida (O(log n)), mas gasta mais memória e perde a ordem de declaração.
+      - **Tabela Hash:** Busca muito rápida (O(1)), mas é mais complexa e perde a ordem.
+
+      _Nota:_ Para escopos locais (que geralmente têm poucas variáveis), uma lista linear costuma ser suficiente e eficiente.
+
+      ### 💡 Analogia
+
+      - **Lista Linear:** Um **Pergaminho**. Você escreve os nomes um embaixo do outro. Para achar o último, tem que desenrolar tudo.
+      - **Árvore Binária:** Um **Arquivo de Pastas em Ordem Alfabética**. Fácil de achar, mas ocupa espaço físico no armário.
+      - **Tabela Hash:** Um **Armário de Correspondência** com nichos (A-C, D-F...). Você joga a ficha direto no nicho certo. É instantâneo.
+
+      ---
+
+      ## 3. Símbolos e Objetos
+
+      ### 📘 Explicação Técnica
+
+      Cada nome declarado vira um **Nodo Símbolo**. Em vez de criar classes diferentes para cada tipo de símbolo (Variável, Método, Classe), muitas implementações usam uma classe única "achatada" (`Symbol`) com campos para tudo, para evitar _casts_ excessivos.
+
+      - **Campos Comuns:** Nome, Tipo, Próximo Símbolo.
+      - **Campos Específicos:** Valor (Constantes), Endereço (Variáveis), Nº de Args (Métodos).
+
+      ### 💡 Analogia
+
+      É o **Crachá Universal**. Em vez de ter um crachá diferente para Visitante, Funcionário e Diretor, a empresa usa um modelo único de cartão plástico.
+
+      - Se for Visitante, preenche o campo "Validade".
+      - Se for Diretor, preenche o campo "Sala Privativa".
+      - Campos não usados ficam em branco, mas o formato do cartão é o mesmo para facilitar a leitura na catraca.
+
+      ---
+
+      ## 4. Escopos (Scopes)
+
+      ### 📘 Explicação Técnica
+
+      O escopo define a região onde um nome é válido.
+
+      - **Universo:** Nomes pré-declarados da linguagem (`int`, `char`, `null`).
+      - **Global:** Nomes do programa/classe principal.
+      - **Local:** Nomes dentro de um método.
+
+      A busca por um nome começa no escopo atual (topo da pilha). Se não encontrar, busca no escopo externo (pai), e assim por diante até o Universo.
+
+      ### 💡 Analogia
+
+      Imagine **Caixas Matrioskas** (aquelas bonecas russas) ou **Vidros Fumê**.
+
+      - Você está dentro da boneca menor (Escopo Local). Você vê o que está dentro dela.
+      - Se não achar o que quer, você olha para fora, para a boneca média (Escopo Global).
+      - Quem está na boneca média **não** consegue ver o que está dentro da pequena (variáveis locais são privadas).
+      - O "Universo" é a sala onde as bonecas estão. O ar, a luz (tipos básicos) estão disponíveis para todas.
+
+      ---
+
+      ## 5. Tipos e Compatibilidade
+
+      ### 📘 Explicação Técnica
+
+      Os tipos são representados por **Nodos de Estrutura**.
+
+      - **Primitivos (int, char):** Existe apenas um nodo para `int` em toda a tabela. Todos apontam para ele.
+      - **Arrays/Classes:** Criam-se novos nodos estruturais.
+
+      **Equivalência de Tipos:**
+
+      - **Nominal (Name Equivalence):** Usado em Java, C++, Z#. Dois tipos são iguais se referenciam o _mesmo nodo_ de tipo (têm o mesmo nome). `T1 a; T2 b;` -> `a` e `b` são diferentes, mesmo que `T1` e `T2` sejam idênticos por dentro.
+      - **Estrutural (Structural Equivalence):** Usado em Modula-3. Dois tipos são iguais se tiverem a _mesma estrutura_ interna.
+
+      ### 💡 Analogia
+
+      - **Nominal:** Dois clubes exclusivos. O "Clube A" tem piscina e sauna. O "Clube B" tem piscina e sauna. Mas a carteirinha do Clube A não entra no Clube B. O que importa é o **nome** no cartão.
+      - **Estrutural:** Você precisa de uma peça de Lego 2x4 vermelha. Não importa se ela veio da caixa "Star Wars" ou da caixa "Cidade". Se ela tem 2 pinos por 4 e é vermelha (**estrutura**), ela serve.
+
+      ---
+
+      ## 6. Resolvendo Conflitos LL(1)
+
+      ### 📘 Explicação Técnica
+
+      Às vezes, a gramática é ambígua para o parser apenas olhando o próximo token.
+      Exemplo: `T x;` (Declaração) vs `T = x;` (Atribuição, se T for uma variável).
+      Se o parser vê `identificador`, ele não sabe se é um Tipo (início de declaração) ou uma Variável (início de comando).
+      A Tabela de Símbolos resolve isso: o parser consulta a tabela para saber se o identificador `T` é um tipo ou não.
+
+      ### 💡 Analogia
+
+      Você lê a frase: "Manga é bom".
+      Sem contexto, você não sabe se "Manga" é a fruta ou a parte da camisa.
+      A Tabela de Símbolos é o **Dicionário** que você consulta. Se lá diz "Manga (neste contexto): Fruta", você sabe como interpretar a frase. O parser usa a tabela como um oráculo para desempate.
+
+      ---
+
+      _Resumo gerado a partir do material de Compiladores (J.K.U)._
+    </script>
+
+    <script>
+      function loadContent(id) {
+        // Update active button
+        document
+          .querySelectorAll(".nav-btn")
+          .forEach((btn) => btn.classList.remove("active"));
+        event.target.classList.add("active");
+
+        // Get markdown content
+        const markdown = document.getElementById("data-" + id).textContent;
+
+        // Render markdown
+        const contentArea = document.getElementById("content-area");
+        contentArea.style.opacity = "0";
+        contentArea.style.transform = "translateY(20px)";
+
+        setTimeout(() => {
+          contentArea.innerHTML = marked.parse(markdown);
+          contentArea.style.animation = "none";
+          contentArea.offsetHeight; /* trigger reflow */
+          contentArea.style.animation = "fadeIn 0.5s ease forwards";
+        }, 200);
+      }
+
+      // Load initial content
+      document.addEventListener("DOMContentLoaded", () => {
+        loadContent("ir");
+        document.querySelector(".nav-btn").classList.add("active");
+      });
+    </script>
+  </body>
+</html>
